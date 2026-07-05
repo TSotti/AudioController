@@ -1,0 +1,224 @@
+<Window x:Class="AudioDeckStarter.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Impostazioni AudioDeck"
+        Width="640"
+        Height="620"
+        MinWidth="520"
+        MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <Grid>
+        <Border Background="{StaticResource WindowBackgroundBrush}"
+                BorderBrush="{StaticResource BorderBrushSoft}"
+                BorderThickness="1"
+                CornerRadius="18">
+
+            <DockPanel LastChildFill="True">
+
+                <!-- Header -->
+                <Grid DockPanel.Dock="Top"
+                      Height="44"
+                      Background="{StaticResource HeaderBrush}"
+                      MouseLeftButtonDown="HeaderDrag_MouseLeftButtonDown">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Impostazioni"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="16,0,0,0"/>
+
+                    <Button Grid.Column="1"
+                            Style="{StaticResource IconButtonStyle}"
+                            Click="CloseButton_Click"
+                            Margin="0,0,6,0">
+                        <TextBlock Text="✕"
+                                   FontSize="14"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Button>
+                </Grid>
+
+                <!-- Footer -->
+                <Border DockPanel.Dock="Bottom"
+                        Background="#0D0F12"
+                        BorderBrush="{StaticResource BorderBrushSoft}"
+                        BorderThickness="0,1,0,0"
+                        Padding="10">
+
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right">
+                        <Button Content="Annulla"
+                                IsCancel="True"
+                                Style="{StaticResource FlatButtonStyle}"/>
+
+                        <Button Content="Salva"
+                                IsDefault="True"
+                                Click="Save_Click"
+                                Style="{StaticResource FlatButtonStyle}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Content -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Padding="18">
+
+                    <StackPanel>
+
+                        <!-- Dispositivi -->
+                        <Border Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource BorderBrushSoft}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="16"
+                                Margin="0,0,0,14">
+
+                            <StackPanel>
+                                <TextBlock Text="Dispositivi visibili"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"/>
+
+                                <TextBlock Text="Il dispositivo predefinito è sempre visibile. Qui puoi scegliere quali altri dispositivi mostrare nel mixer."
+                                           Foreground="{StaticResource SubTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,12"/>
+
+                                <StackPanel Orientation="Horizontal"
+                                            Margin="0,0,0,12">
+                                    <Button Content="Mostra tutti"
+                                            Command="{Binding SelectAllCommand}"
+                                            Style="{StaticResource FlatButtonStyle}"
+                                            Margin="0,0,8,0"/>
+
+                                    <Button Content="Solo default"
+                                            Command="{Binding OnlyDefaultCommand}"
+                                            Style="{StaticResource FlatButtonStyle}"
+                                            Margin="0"/>
+                                </StackPanel>
+
+                                <ItemsControl ItemsSource="{Binding Devices}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#121419"
+                                                    BorderBrush="{StaticResource BorderBrushSoft}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="8"
+                                                    Padding="10"
+                                                    Margin="0,0,0,8">
+
+                                                <CheckBox IsChecked="{Binding IsVisible, Mode=TwoWay}"
+                                                          IsEnabled="{Binding CanChangeVisibility}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <TextBlock Text="{Binding Name, Mode=OneWay}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   VerticalAlignment="Center"/>
+
+                                                        <Border Grid.Column="1"
+                                                                Background="#26384A"
+                                                                CornerRadius="16"
+                                                                Padding="6,2"
+                                                                Margin="10,0,0,0">
+                                                            <TextBlock Text="default"
+                                                                       FontSize="10">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsDefault, Mode=OneWay}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </Border>
+                                                    </Grid>
+                                                </CheckBox>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Finestra -->
+                        <Border Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource BorderBrushSoft}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16"
+                                Margin="0,0,0,14">
+
+                            <StackPanel>
+                                <TextBlock Text="Finestra"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"/>
+
+                                <TextBlock Text="Gestisci il comportamento della finestra principale."
+                                           Foreground="{StaticResource SubTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,12"/>
+
+                                <CheckBox Content="Blocca sempre in primo piano"
+                                          IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Hotkey -->
+                        <Border Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource BorderBrushSoft}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16">
+
+                            <StackPanel>
+                                <TextBlock Text="Combinazione tasti"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"/>
+
+                                <TextBlock Text="Clicca nel campo e premi il tasto principale. Poi scegli i modificatori."
+                                           Foreground="{StaticResource SubTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,12"/>
+
+                                <WrapPanel Margin="0,0,0,10">
+                                    <CheckBox Content="Ctrl" IsChecked="{Binding Ctrl, Mode=TwoWay}" Margin="0,0,14,0"/>
+                                    <CheckBox Content="Alt" IsChecked="{Binding Alt, Mode=TwoWay}" Margin="0,0,14,0"/>
+                                    <CheckBox Content="Shift" IsChecked="{Binding Shift, Mode=TwoWay}" Margin="0,0,14,0"/>
+                                    <CheckBox Content="Win" IsChecked="{Binding Win, Mode=TwoWay}" Margin="0,0,14,0"/>
+                                </WrapPanel>
+
+                                <TextBox x:Name="HotkeyTextBox"
+                                         Text="{Binding HotkeyDisplay, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         PreviewKeyDown="HotkeyTextBox_PreviewKeyDown"/>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <ResizeGrip HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Width="16"
+                    Height="16"
+                    Margin="0,0,4,4"/>
+    </Grid>
+</Window>

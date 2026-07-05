@@ -1,0 +1,317 @@
+<Window x:Class="AudioDeckStarter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AudioDeck"
+        Width="360"
+        Height="430"
+        MinWidth="360"
+        MinHeight="360"  
+        
+        SizeToContent="Manual"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResizeWithGrip"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <Grid>
+        <Border Background="{StaticResource WindowBackgroundBrush}"
+                BorderBrush="{StaticResource BorderBrushSoft}"
+                BorderThickness="1"
+                CornerRadius="14"
+                ClipToBounds="True">
+
+            <DockPanel LastChildFill="True">
+
+                <!-- HEADER -->
+                <Border DockPanel.Dock="Top"
+                        Height="42"
+                        Background="{StaticResource HeaderBrush}"
+                        CornerRadius="22,22,0,0"
+                        MouseLeftButtonDown="HeaderDrag_MouseLeftButtonDown">
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="Mixer volume"
+                                   FontSize="13"
+                                   VerticalAlignment="Center"
+                                   Margin="16,0,0,0"/>
+
+                        <Button Grid.Column="1"
+                                Style="{StaticResource IconButtonStyle}"
+                                Command="{Binding OpenSettingsCommand}"
+                                ToolTip="Impostazioni">
+                            <TextBlock Text="⚙"
+                                       FontSize="16"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Button>
+
+                        <Button Grid.Column="2"
+                                Style="{StaticResource IconButtonStyle}"
+                                Click="CloseButton_Click"
+                                ToolTip="Chiudi"
+                                Margin="0,0,6,0">
+                            <TextBlock Text="✕"
+                                       FontSize="14"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- STATUS / FOOTER -->
+                <Border DockPanel.Dock="Bottom"
+                        Background="#0D0F12"
+                        BorderBrush="{StaticResource BorderBrushSoft}"
+                        BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,22,22"
+                        Padding="12,6">
+
+                    <TextBlock Text="{Binding Status}"
+                               Foreground="{StaticResource SubTextBrush}"
+                               FontSize="11"/>
+                </Border>
+
+                <!-- BODY -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              Background="#0F1013"
+                              PanningMode="Both"
+                              CanContentScroll="False"
+                              Focusable="False">
+
+                    <ItemsControl ItemsSource="{Binding Devices}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="340"
+                                        Padding="14,12"
+                                        BorderBrush="{StaticResource BorderBrushSoft}"
+                                        BorderThickness="0,0,1,0">
+
+                                    <StackPanel>
+
+                                        <!-- TITOLO DISPOSITIVO -->
+                                        <Grid Margin="0,0,0,14">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="14"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center"/>
+
+                                            <Border Grid.Column="1"
+                                                    Background="#26384A"
+                                                    CornerRadius="8"
+                                                    Padding="7,3"
+                                                    Margin="8,0,0,0">
+
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+
+                                                <TextBlock Text="default"
+                                                           FontSize="10"
+                                                           Foreground="{StaticResource TextBrush}"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- VOLUME DISPOSITIVO -->
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30"/>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="45"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Button Grid.Column="0"
+                                                    Command="{Binding ToggleMuteCommand}"
+                                                    ToolTip="Attiva/disattiva muto"
+                                                    Cursor="Hand"
+                                                    VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                                                        <Setter Property="Width" Value="30"/>
+                                                        <Setter Property="Height" Value="30"/>
+                                                    </Style>
+                                                </Button.Style>
+
+                                                <TextBlock FontSize="16"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="🔊"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                                    <Setter Property="Text" Value="🔇"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding VolumePercent}" Value="0">
+                                                                    <Setter Property="Text" Value="🔈"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Button>
+
+                                            <Slider Grid.Column="1"
+                                                    Minimum="0"
+                                                    Maximum="100"
+                                                    Value="{Binding VolumePercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    Style="{StaticResource EarTrumpetSliderStyle}"
+                                                    VerticalAlignment="Center"/>
+
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding VolumePercent, StringFormat={}{0:0}}"
+                                                       FontSize="18"
+                                                       HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+
+                                        <!-- COMANDI DISPOSITIVO -->
+                                        <Grid Margin="0,0,0,14">
+                                            <CheckBox Content="Mirror"
+                                                      HorizontalAlignment="Right"
+                                                      IsChecked="{Binding IsMirrorTarget, Mode=TwoWay}">
+                                                                                    <CheckBox.Style>
+                                                                                        <Style TargetType="CheckBox">
+                                                                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                                            <Style.Triggers>
+                                                                                                <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                                </DataTrigger>
+                                                                                            </Style.Triggers>
+                                                                                        </Style>
+                                                                                    </CheckBox.Style>
+                                                                                </CheckBox>
+                                                                            </Grid>     
+
+                                        <!-- USA COME DEFAULT -->
+                                        <Button Content="Usa come uscita principale"
+                                                Command="{Binding SetDefaultCommand}"
+                                                HorizontalAlignment="Stretch"
+                                                Margin="0,0,0,12">
+                                            <Button.Style>
+                                                <Style TargetType="Button"
+                                                       BasedOn="{StaticResource FlatButtonStyle}">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+
+                                        <!-- SESSIONI APP -->
+                                        <ItemsControl ItemsSource="{Binding Sessions}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,0,0,12">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="30"/>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="45"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <!-- ICONA APP -->
+                                                        <Grid Grid.Column="0"
+                                                              Width="22"
+                                                              Height="22"
+                                                              VerticalAlignment="Center"
+                                                              ToolTip="{Binding Name}">
+
+                                                            <Image Source="{Binding AppIcon}"
+                                                                   Width="20"
+                                                                   Height="20"
+                                                                   Stretch="Uniform">
+                                                                <Image.Style>
+                                                                    <Style TargetType="Image">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding AppIcon}" Value="{x:Null}">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Image.Style>
+                                                            </Image>
+
+                                                            <Border Background="#26313D"
+                                                                    CornerRadius="8">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding AppIcon}" Value="{x:Null}">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+
+                                                                <TextBlock Text="♪"
+                                                                           FontSize="13"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </Grid>
+
+                                                        <Slider Grid.Column="1"
+                                                                Minimum="0"
+                                                                Maximum="100"
+                                                                Value="{Binding VolumePercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                Style="{StaticResource EarTrumpetSliderStyle}"
+                                                                VerticalAlignment="Center"/>
+
+                                                        <TextBlock Grid.Column="2"
+                                                                   Text="{Binding VolumePercent, StringFormat={}{0:0}}"
+                                                                   FontSize="14"
+                                                                   HorizontalAlignment="Right"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+            </DockPanel>
+        </Border>
+
+        <ResizeGrip Style="{StaticResource AudioDeckResizeGripStyle}"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="0,0,7,7"/>
+    </Grid>
+</Window>
